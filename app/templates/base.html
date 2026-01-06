@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{{ title if title else "Meneitos" }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-rose-100 via-pink-50 to-fuchsia-100 text-zinc-900">
+  <div class="absolute inset-0 pointer-events-none opacity-60"
+       style="background: radial-gradient(900px 400px at 20% 10%, rgba(244,63,94,.25), transparent 60%),
+              radial-gradient(900px 400px at 80% 20%, rgba(217,70,239,.18), transparent 60%),
+              radial-gradient(900px 500px at 50% 95%, rgba(236,72,153,.20), transparent 65%);">
+  </div>
+
+  <div class="relative max-w-6xl mx-auto px-4 py-8">
+    <header class="flex items-center justify-between gap-4 mb-8">
+      <div class="flex items-center gap-3">
+        <div class="h-10 w-10 rounded-2xl bg-white/60 backdrop-blur border border-white/70 shadow-sm flex items-center justify-center">
+          <span class="text-xl">💗</span>
+        </div>
+        <div>
+          <div class="text-sm text-zinc-600">Meneitos</div>
+          <div class="text-lg font-semibold tracking-tight">Dashboard romántico</div>
+        </div>
+      </div>
+
+      {% if user %}
+      <div class="flex items-center gap-3">
+        <div class="text-sm text-zinc-700">
+          {{ user.display_name if user.display_name else user.email }}
+        </div>
+        <form method="post" action="/logout">
+          <button class="px-4 py-2 rounded-xl bg-white/60 hover:bg-white/80 border border-white/70 shadow-sm">
+            Salir
+          </button>
+        </form>
+      </div>
+      {% endif %}
+    </header>
+
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="mt-10 text-xs text-zinc-600">
+      Hecho con cariño. 🔒 Mantén esto en privado.
+    </footer>
+  </div>
+</body>
+</html>

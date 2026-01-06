@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-2xl mx-auto">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <div class="text-2xl font-semibold tracking-tight">Nuevo meneíto</div>
+      <div class="text-sm text-zinc-600">Registro rápido y bonito</div>
+    </div>
+    <a href="/" class="px-4 py-3 rounded-2xl bg-white/70 hover:bg-white/90 border border-white/80 shadow-sm">
+      Volver
+    </a>
+  </div>
+
+  <div class="rounded-3xl bg-white/60 backdrop-blur border border-white/70 shadow-sm p-6">
+    <form method="post" action="/events" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="md:col-span-2">
+        <label class="text-sm text-zinc-700">Fecha y hora</label>
+        <input name="happened_at" type="datetime-local" value="{{ now_local }}" required
+               class="mt-1 w-full px-4 py-3 rounded-xl bg-white/70 border border-white/80 outline-none focus:ring-2 focus:ring-rose-300"/>
+      </div>
+
+      <div>
+        <label class="text-sm text-zinc-700">Ciudad</label>
+        <input name="city" type="text" placeholder="Málaga, Córdoba..."
+               class="mt-1 w-full px-4 py-3 rounded-xl bg-white/70 border border-white/80 outline-none focus:ring-2 focus:ring-rose-300"/>
+      </div>
+
+      <div>
+        <label class="text-sm text-zinc-700">Lugar</label>
+        <input name="place" type="text" placeholder="Casa, hotel..."
+               class="mt-1 w-full px-4 py-3 rounded-xl bg-white/70 border border-white/80 outline-none focus:ring-2 focus:ring-rose-300"/>
+      </div>
+
+      <div>
+        <label class="text-sm text-zinc-700">Duración (min)</label>
+        <input name="duration_minutes" type="number" min="0" step="1"
+               class="mt-1 w-full px-4 py-3 rounded-xl bg-white/70 border border-white/80 outline-none focus:ring-2 focus:ring-rose-300"/>
+      </div>
+
+      <div>
+        <label class="text-sm text-zinc-700">Protección</label>
+        <select name="protection_used"
+                class="mt-1 w-full px-4 py-3 rounded-xl bg-white/70 border border-white/80 outline-none focus:ring-2 focus:ring-rose-300">
+          <option value="false">No</option>
+          <option value="true">Sí</option>
+        </select>
+      </div>
+
+      <div class="md:col-span-2">
+        <label class="text-sm text-zinc-700">Notas</label>
+        <textarea name="notes" rows="4"
+                  class="mt-1 w-full px-4 py-3 rounded-xl bg-white/70 border border-white/80 outline-none focus:ring-2 focus:ring-rose-300"
+                  placeholder="Algo para recordar (opcional)"></textarea>
+      </div>
+
+      <div class="md:col-span-2 flex gap-3 mt-2">
+        <button class="px-5 py-3 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm">
+          Guardar
+        </button>
+        <a href="/" class="px-5 py-3 rounded-2xl bg-white/70 hover:bg-white/90 border border-white/80 shadow-sm">
+          Cancelar
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

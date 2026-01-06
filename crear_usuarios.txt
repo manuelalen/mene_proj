@@ -1,0 +1,1 @@
+python -m app.create_user --email "tu@email.com" --password "TuPasswordFuerte" --display-name "💗"

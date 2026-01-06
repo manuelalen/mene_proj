@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-md mx-auto">
+  <div class="rounded-3xl bg-white/60 backdrop-blur border border-white/70 shadow-sm p-6">
+    <h1 class="text-xl font-semibold mb-1">Entrar</h1>
+    <p class="text-sm text-zinc-600 mb-6">Acceso privado</p>
+
+    {% if error %}
+      <div class="mb-4 text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-3">
+        {{ error }}
+      </div>
+    {% endif %}
+
+    <form method="post" action="/login" class="space-y-4">
+      <div>
+        <label class="text-sm text-zinc-700">Email</label>
+        <input name="email" type="email" required
+               class="mt-1 w-full px-4 py-3 rounded-xl bg-white/70 border border-white/80 outline-none focus:ring-2 focus:ring-rose-300"/>
+      </div>
+      <div>
+        <label class="text-sm text-zinc-700">Contraseña</label>
+        <input name="password" type="password" required
+               class="mt-1 w-full px-4 py-3 rounded-xl bg-white/70 border border-white/80 outline-none focus:ring-2 focus:ring-rose-300"/>
+      </div>
+
+      <button class="w-full px-4 py-3 rounded-xl bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm">
+        Entrar
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

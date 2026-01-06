@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="flex items-center justify-between gap-4 mb-6">
+  <div>
+    <div class="text-2xl font-semibold tracking-tight">Resumen</div>
+    <div class="text-sm text-zinc-600">Filtros + gráfica minimalista</div>
+  </div>
+  <a href="/events/new" class="px-4 py-3 rounded-2xl bg-white/70 hover:bg-white/90 border border-white/80 shadow-sm">
+    + Añadir meneíto
+  </a>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+  <div class="rounded-3xl bg-white/60 backdrop-blur border border-white/70 shadow-sm p-5">
+    <div class="text-sm text-zinc-600">Total (con filtros)</div>
+    <div class="text-3xl font-semibold mt-1">{{ total }}</div>
+  </div>
+  <div class="rounded-3xl bg-white/60 backdrop-blur border border-white/70 shadow-sm p-5">
+    <div class="text-sm text-zinc-600">Últimos 30 días</div>
+    <div class="text-3xl font-semibold mt-1">{{ last30 }}</div>
+  </div>
+  <div class="rounded-3xl bg-white/60 backdrop-blur border border-white/70 shadow-sm p-5">
+    <div class="text-sm text-zinc-600">Este mes</div>
+    <div class="text-3xl font-semibold mt-1">{{ this_month }}</div>
+  </div>
+</div>
+
+<div class="rounded-3xl bg-white/60 backdrop-blur border border-white/70 shadow-sm p-5 mb-6">
+  <form method="get" action="/" class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+    <div>
+      <label class="text-sm text-zinc-700">Desde</label>
+      <input name="start" type="date" value="{{ filters.start }}"
+             class="mt-1 w-full px-4 py-3 rounded-xl bg-white/70 border border-white/80 outline-none focus:ring-2 focus:ring-rose-300"/>
+    </div>
+    <div>
+      <label class="text-sm text-zinc-700">Hasta</label>
+      <input name="end" type="date" value="{{ filters.end }}"
+             class="mt-1 w-full px-4 py-3 rounded-xl bg-white/70 border border-white/80 outline-none focus:ring-2 focus:ring-rose-300"/>
+    </div>
+    <div>
+      <label class="text-sm text-zinc-700">Ciudad</label>
+      <select name="city"
+              class="mt-1 w-full px-4 py-3 rounded-xl bg-white/70 border border-white/80 outline-none focus:ring-2 focus:ring-rose-300">
+        <option value="">(Todas)</option>
+        {% for c in cities %}
+          <option value="{{ c }}" {% if filters.city == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="text-sm text-zinc-700">Protección</label>
+      <select name="protection"
+              class="mt-1 w-full px-4 py-3 rounded-xl bg-white/70 border border-white/80 outline-none focus:ring-2 focus:ring-rose-300">
+        <option value="">(Cualquiera)</option>
+        <option value="true" {% if filters.protection == "true" %}selected{% endif %}>Sí</option>
+        <option value="false" {% if filters.protection == "false" %}selected{% endif %}>No</option>
+      </select>
+    </div>
+
+    <div class="md:col-span-4 flex gap-3 mt-2">
+      <button class="px-4 py-3 rounded-2xl bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm">
+        Aplicar filtros
+      </button>
+      <a href="/" class="px-4 py-3 rounded-2xl bg-white/70 hover:bg-white/90 border border-white/80 shadow-sm">
+        Limpiar
+      </a>
+    </div>
+  </form>
+</div>
+
+<div class="rounded-3xl bg-white/60 backdrop-blur border border-white/70 shadow-sm p-5 mb-6">
+  <div class="flex items-center justify-between mb-3">
+    <div>
+      <div class="text-lg font-semibold">Evolución mensual</div>
+      <div class="text-sm text-zinc-600">Conteo por mes (según filtros)</div>
+    </div>
+  </div>
+  <canvas id="meneitosChart" height="90"></canvas>
+</div>
+
+<div class="rounded-3xl bg-white/60 backdrop-blur border border-white/70 shadow-sm p-5">
+  <div class="text-lg font-semibold mb-3">Últimos registros</div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="text-zinc-600">
+        <tr class="border-b border-white/70">
+          <th class="text-left py-2">Fecha</th>
+          <th class="text-left py-2">Ciudad</th>
+          <th class="text-left py-2">Lugar</th>
+          <th class="text-left py-2">Duración</th>
+          <th class="text-left py-2">Protección</th>
+          <th class="text-left py-2">Notas</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for e in events %}
+        <tr class="border-b border-white/50">
+          <td class="py-2">{{ e.happened_at }}</td>
+          <td class="py-2">{{ e.city if e.city else "-" }}</td>
+          <td class="py-2">{{ e.place if e.place else "-" }}</td>
+          <td class="py-2">{{ e.duration_minutes if e.duration_minutes else "-" }}</td>
+          <td class="py-2">{{ "Sí" if e.protection_used else "No" }}</td>
+          <td class="py-2">{{ e.notes if e.notes else "-" }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
+<script>
+  const series = {{ series_json | safe }};
+  const ctx = document.getElementById('meneitosChart');
+
+  const labels = series.map(p => p.x);
+  const data = series.map(p => p.y);
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Meneitos',
+        data,
+        tension: 0.35,
+        borderWidth: 3,
+        pointRadius: 3,
+        fill: true
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { intersect: false, mode: 'index' }
+      },
+      scales: {
+        x: { grid: { display: false } },
+        y: { grid: { drawBorder: false }, ticks: { precision: 0 } }
+      }
+    }
+  });
+</script>
+{% endblock %}
